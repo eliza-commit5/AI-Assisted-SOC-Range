@@ -1,1 +1,10 @@
 
+``` PowerShell Encoded Command Execution — ATT&CK T1059.001 ```
+``` Splunk SPL — translation of detections/sigma/win_powershell_encoded_command.yml ```
+``` Assumes Sysmon process-creation events (EventCode=1) via the Sysmon TA. ```
+``` index/sourcetype are environment-specific — adjust to your data. ```
+index=endpoint source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
+| regex Image="(?i)\\\\(powershell|pwsh)\.exe$"
+| regex CommandLine="(?i)\s-(enc|encodedcommand|ec)\s"
+| table _time host User Image CommandLine ParentImage
+| sort - _time
