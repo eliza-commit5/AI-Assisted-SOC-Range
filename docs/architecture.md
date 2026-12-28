@@ -273,8 +273,3 @@ All VMs roll back after every detonation — including the SIEM and the agent �
 | Local model speed | No GPU, so the agent is offline/overnight speed, not live | MoE model keeps it tolerable; CPU upgrade possible |
 | Evaluation licenses | VMs need periodic rebuilds | Accepted; rebuilds also refresh the baseline |
 
-## Future state
-
-- Scale GOAD-Light to full **GOAD** (multi-domain AD) and rebuild as range-as-code with **Ludus**
-- Add more workstations and member servers for richer lateral-movement scenarios
-- **Agentic-attack research (gated, isolated).** Study how AI attack agents actually operate — their recon → exploit → escalate chains — by running a maintained, auditable offensive agent against GOAD-Light, purely to build detections for that TTP class (the FBI flagged this threat class in late 2026). Only with the range fully isolated: internal-only network, **no gateway, no NAT, no internet egress for the agent ever**, out-of-band management, snapshot/revert each run. Reading the agent's own reasoning and command log is the lesson. No rush — detection work comes first.
