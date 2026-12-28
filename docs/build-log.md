@@ -1,6 +1,6 @@
-# Build Log
+# AI Assisted SOC Architecture Build Log
 
-Dated notes on building the range: what was done, what was decided, what broke and how it was fixed. Newest entries go at the top of **Entries**.
+Dated notes on building the range's architecture — what was built, what was decided and why, and the problems that shaped the design. Scoped to the range itself (hardware, hypervisor, network, VMs, SIEM, agents, detonation workflow), not repo or documentation housekeeping. Newest entries go at the top of **Entries**.
 
 ---
 
