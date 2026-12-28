@@ -1,0 +1,16 @@
+// PowerShell Encoded Command Execution — ATT&CK T1059.001
+// Microsoft Defender XDR — Advanced Hunting
+// Translation of detections/sigma/win_powershell_encoded_command.yml
+// Reference example — validate field coverage against your tenant before operational use.
+DeviceProcessEvents
+| where FileName in~ ("powershell.exe", "pwsh.exe")
+| where ProcessCommandLine has_any (" -enc ", " -encodedcommand ", " -ec ")
+| project
+    Timestamp,
+    DeviceName,
+    AccountName,
+    FileName,
+    ProcessCommandLine,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine
+| order by Timestamp desc
