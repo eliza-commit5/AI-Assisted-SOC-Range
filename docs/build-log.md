@@ -15,8 +15,8 @@ Dated notes on building the range: what was done, what was decided, what broke a
 | 4 | Security Onion in-range; agents onboarded | ⚪ Not started | | |
 | 5 | Telemetry + detection baseline | ⚪ Not started | | |
 | 6 | Detection loop (Atomic Red Team → Sigma, ATT&CK coverage) | ⚪ Not started | | |
-| 7 | SOC agent deployed (local model, read-only); EICAR run | ⚪ Not started | | |
-| 8 | First live-sample detonation + agent-assisted write-up | ⚪ Not started | | |
+| 7 | AI agents deployed (offensive red-team + defensive SOC, local models, air-gapped) | ⚪ Not started | | |
+| 8 | Agent-vs-agent runs + first live-sample write-up | ⚪ Not started | | |
 
 **Legend:** ⚪ Not started · 🟡 In progress · 🟢 Done · 🔴 Blocked
 
@@ -53,11 +53,12 @@ Major design choices and why they were made. Changing one means adding a new ent
 | D7 | 2026-12-02 | No in-range SIEM; offline collection + host PCAP | No RAM for a SIEM; forwarding to the desktop's Wazuh would break isolation | Wazuh agent forwarding through a firewall rule |
 | D8 | 2026-12-02 | Files enter only via transfer ISO; evidence leaves only via a detachable disk | No network path, shared folders, or clipboard | Shared folders, SCP from a lab VM |
 | D9 | 2026-12-02 | Evidence extracted **before** rollback, VM powered off | Rollback would wipe evidence on attached disks | Revert first, extract after |
-| D10 | 2026-12-27 | Build on a free Dell R720xd, **96 GB RAM** (supersedes D1) | Free hardware removed the RAM ceiling; makes a live SIEM + local agent possible | Keep the 12 GB box; buy a 64 GB tower |
-| D11 | 2026-12-27 | **Security Onion** as an in-range SIEM (supersedes D7) | 96 GB now allows it; real-time detection + Suricata/Zeek network visibility + Sigma + Cases in one platform; stays a sink, reverted each run, reached out-of-band | Wazuh + separate Suricata; staying offline-only |
+| D10 | 2026-12-27 | Build on a free Dell R720xd, **96 GB RAM** (supersedes D1) | Free hardware removed the RAM ceiling; makes a live SIEM + local agents possible | Keep the 12 GB box; buy a 64 GB tower |
+| D11 | 2026-12-27 | **Security Onion** as an in-range SIEM (supersedes D7) | 96 GB now allows it; real-time detection + Suricata/Zeek + Sigma + Cases in one platform; stays a sink, reverted each run, reached out-of-band | Wazuh + separate Suricata; staying offline-only |
 | D12 | 2026-12-27 | Scale to **GOAD-Light** (supersedes D4) | RAM now allows a real multi-host AD with lateral-movement targets | Keep the single-DC minimal lab |
-| D13 | 2026-12-27 | Add a **SOC agent** on a local open-weight model, read-only | Air-gapped agentic triage; local model so no alert data leaves the range; human approves every action | Cloud LLM (breaks isolation); no agent |
-| D14 | 2026-12-27 | Attacks driven by **Atomic Red Team / Caldera / Metasploit**, not an AI agent | Detection loop needs known, repeatable ground truth; an autonomous attacker varies each run. Offensive-agent study is gated and isolated (see architecture, Future state) | Autonomous AI attacker (e.g. ARTEX-class) — ruled out: unmaintained/forked, FBI-flagged, unpredictable |
+| D13 | 2026-12-27 | Add a **defensive SOC agent** on a local open-weight model, read-only | Air-gapped agentic triage; local model so no alert data leaves the range; human approves every action | Cloud LLM (breaks isolation); no agent |
+| D14 | 2026-12-27 | Detection-loop ground truth comes from **Atomic Red Team / Caldera / Metasploit** | A detection loop needs known, repeatable attacks to measure coverage | Rely only on an AI agent, whose runs vary |
+| D15 | 2026-12-27 | **Offensive AI agents as a core capability** (updates D14) — maintained/auditable agents (PentAGI, CAI, Caldera+LLM) on local models, run fully air-gapped against GOAD-Light | Study how AI attackers actually operate and generate varied attack chains, then build detections for them; repeatable tooling (D14) kept for ground-truth coverage | Leave offensive agents as a gated, future-only footnote |
 
 ---
 
@@ -70,7 +71,8 @@ Major design choices and why they were made. Changing one means adding a new ent
 | Q3 | Keep the shipped ESXi or go straight to Proxmox? | Phase 1 | Plan is Proxmox (snapshots, Ludus-compatible); confirm before wiping |
 | Q4 | Exact GOAD-Light VM set and whether to use Ludus now or hand-build | Phase 3 | Check GOAD / GOAD-Light docs |
 | Q5 | Security Onion standalone sizing for light lab traffic | Phase 4 | Budget 16–24 GB; confirm against SO hardware guidance |
-| Q6 | 14B or 35B model as the everyday brain | Phase 7 | 14B fits everything at once; 35B needs GOAD powered down or a scheduled pass |
+| Q6 | 14B or 35B model as the everyday brain | Phase 7 | 14B lets both agents coexist; 35B means running attack/triage in separate phases |
+| Q7 | Which offensive agent (PentAGI / CAI / Caldera+LLM) and which local model for it | Phase 7 | Must be maintained + auditable; runs only air-gapped |
 
 ---
 
@@ -97,6 +99,23 @@ ENTRY TEMPLATE — copy above the newest entry
 -
 -->
 
+### 2026-12-27 — Offensive AI agents added to the design
+**Phase:** 0 · **Time spent:** planning
+
+**Done**
+- Promoted offensive AI agents from a gated future item to a **core** part of the range: autonomous red-team agents (PentAGI / CAI / Caldera+LLM) on local models attack GOAD-Light, the defensive SOC agent triages, and detections come from both. This makes the range an agent-vs-agent purple team.
+- Held the hard rule: offensive agents run **only** fully air-gapped (no gateway/NAT/egress ever, out-of-band management, snapshot/revert each run) — scope is enforced by the network, since an uncensored local model won't keep itself in scope. This is why the range stays offline after setup.
+- Kept repeatable tooling (Atomic Red Team / Caldera) alongside, since AI-agent attacks aren't deterministic enough to be the sole detection ground truth.
+
+**Decisions**
+- D15 above (updates D14)
+
+**Next**
+- Pick the offensive agent + its local model (Q7)
+- Size RAM for two local models (both 14B coexist; run 35B in separate attack/triage phases)
+
+---
+
 ### 2026-12-27 — Hardware upgrade and redesign to an agentic SOC
 **Phase:** 0 · **Time spent:** planning
 
@@ -104,7 +123,7 @@ ENTRY TEMPLATE — copy above the newest entry
 - Secured a free Dell PowerEdge R720xd with **96 GB RAM** and large RAID 1 storage, replacing the 12 GB box. This removes the constraint that drove most of the original design.
 - Redesigned the range around a **self-contained agentic SOC**: in-range Security Onion for real-time detection, and a local-model SOC agent for offline, read-only triage.
 - Reframed the project focus from "detonate and reconstruct offline" to "detonate, detect live, triage with an agent, and build detections as code."
-- Chose repeatable attack tooling (Atomic Red Team / Caldera / Metasploit) for the detection loop; explicitly ruled out autonomous AI attackers for routine work.
+- Chose repeatable attack tooling (Atomic Red Team / Caldera / Metasploit) for the detection loop.
 - Kept the core isolation model intact (`vmbr1`, no uplink, ISO-in / evidence-out, snapshot/revert) and extended snapshot/revert to the SIEM and agent.
 
 **Decisions**
