@@ -1,4 +1,4 @@
-# 🚧 Cyber DFIR Range — Under Construction 🚧
+# 🚧 AI Assisted SOC/Cyber DFIR Range — Under Construction 🚧
 
 > **Status:** Phase 0 — hardware secured, redesign in progress. Nothing is deployed yet.
 > A free rack server (96 GB RAM🙏🙌thank you tim) replaced the original 12 GB box, so the range grows from a minimal offline lab into a **self-contained, agent-vs-agent purple-team range**: offensive AI agents attack an isolated enterprise-style AD environment, an in-range SIEM alerts in real time, a **local-model SOC agent** triages what it sees, and real malware gets detonated and investigated — all with no path off the box. Write-ups and detections land in [`writeups/`](writeups/) and [`detections/`](detections/) as the range comes online.
