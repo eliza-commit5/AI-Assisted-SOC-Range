@@ -1,0 +1,29 @@
+title: <Short, specific detection name>
+id: <generate a UUID — e.g. python -c "import uuid;print(uuid.uuid4())">
+status: experimental            # experimental | test | stable
+description: <What this detects and why it matters, in one or two sentences.>
+references:
+  - https://attack.mitre.org/techniques/<Txxxx>/
+author: eliza-commit5
+date: 2026-12-27
+modified: 2026-12-27
+tags:
+  - attack.<tactic>             # e.g. attack.execution
+  - attack.<technique>          # e.g. attack.t1059.001
+logsource:
+  category: <process_creation | network_connection | dns_query | ...>
+  product: <windows | linux | ...>
+detection:
+  selection:
+    <Field>|<modifier>: <value>
+  filter:                       # optional known-good to exclude
+    <Field>|contains: <value>
+  condition: selection and not filter
+falsepositives:
+  - <Known benign source, or "Unknown">
+level: <informational | low | medium | high | critical>
+# ---
+# Validation log (fill in once run in the range):
+#   Fired on: <attack / atomic test ID>
+#   Confirmed in Security Onion: <date>
+#   Noise/tuning notes:
