@@ -51,7 +51,7 @@ The 14B model is the everyday brain; the larger model is spun up for deeper pass
 ## Network
 
 ```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#dbeafe','primaryBorderColor':'#2563eb','primaryTextColor':'#0b2559','lineColor':'#2563eb','secondaryColor':'#eff6ff','tertiaryColor':'#eff6ff','clusterBkg':'#eff6ff','clusterBorder':'#93c5fd','fontFamily':'Segoe UI, Helvetica, sans-serif'}}}%%
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#1f4e79", "primaryTextColor": "#ffffff", "primaryBorderColor": "#6cb6ff", "lineColor": "#4a90d9", "clusterBkg": "#13263a", "clusterBorder": "#3b6ea5", "titleColor": "#cfe6ff", "edgeLabelBackground": "#13263a", "textColor": "#cfe6ff"}, "flowchart": {"curve": "step"}}}%%
 flowchart TB
     subgraph PHYS["Physical"]
         HUB["Home hub"]
@@ -201,7 +201,7 @@ Attacks are driven by purpose-built, repeatable tooling — not the SOC agent �
 ## Data flows
 
 ```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#dbeafe','primaryBorderColor':'#2563eb','primaryTextColor':'#0b2559','lineColor':'#2563eb','secondaryColor':'#eff6ff','tertiaryColor':'#eff6ff','clusterBkg':'#eff6ff','clusterBorder':'#93c5fd','fontFamily':'Segoe UI, Helvetica, sans-serif'}}}%%
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#1f4e79", "primaryTextColor": "#ffffff", "primaryBorderColor": "#6cb6ff", "lineColor": "#4a90d9", "clusterBkg": "#13263a", "clusterBorder": "#3b6ea5", "titleColor": "#cfe6ff", "edgeLabelBackground": "#13263a", "textColor": "#cfe6ff"}, "flowchart": {"curve": "step"}}}%%
 flowchart LR
     subgraph IN["Into the lab"]
         SRC["Sample source<br/>e.g. MalwareBazaar"]
@@ -273,3 +273,8 @@ All VMs roll back after every detonation — including the SIEM and the agent �
 | Local model speed | No GPU, so the agent is offline/overnight speed, not live | MoE model keeps it tolerable; CPU upgrade possible |
 | Evaluation licenses | VMs need periodic rebuilds | Accepted; rebuilds also refresh the baseline |
 
+## Future state
+
+- Scale GOAD-Light to full **GOAD** (multi-domain AD) and rebuild as range-as-code with **Ludus**
+- Add more workstations and member servers for richer lateral-movement scenarios
+- **Agentic-attack research (gated, isolated).** Study how AI attack agents actually operate — their recon → exploit → escalate chains — by running a maintained, auditable offensive agent against GOAD-Light, purely to build detections for that TTP class (the FBI flagged this threat class in late 2026). Only with the range fully isolated: internal-only network, **no gateway, no NAT, no internet egress for the agent ever**, out-of-band management, snapshot/revert each run. Reading the agent's own reasoning and command log is the lesson. No rush — detection work comes first.
